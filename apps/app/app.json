@@ -1,0 +1,64 @@
+{
+  "expo": {
+    "name": "Foodiac",
+    "slug": "foodiac",
+    "scheme": "foodiac",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "description": "Food delivery with live pelican-fast tracking.",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.foodiac.mobile",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Foodiac uses your location to find restaurants near you and to share rider location during deliveries."
+      }
+    },
+    "android": {
+      "package": "app.foodiac.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B3954",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "Foodiac",
+      "shortName": "Foodiac",
+      "themeColor": "#FF7A00",
+      "backgroundColor": "#FFF8F0"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Foodiac uses your location to find restaurants near you and to share rider location during deliveries."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFF8F0"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

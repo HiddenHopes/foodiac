@@ -1,0 +1,22 @@
+# Render Blueprint — free web service for the API.
+# Database: create a free Postgres on Neon (https://neon.tech) and paste its URL as DATABASE_URL.
+# (Render's own free Postgres expires after 30 days; Neon's free tier doesn't.)
+services:
+  - type: web
+    name: foodiac-api
+    runtime: docker
+    plan: free
+    rootDir: apps/api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: GEO_USER_AGENT
+        sync: false
+      - key: SIMULATE_DELIVERY
+        value: "true"

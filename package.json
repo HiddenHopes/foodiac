@@ -1,0 +1,18 @@
+{
+  "name": "foodiac",
+  "private": true,
+  "description": "Foodiac — pelican-themed food delivery: Expo (iOS/Android/Web) + Node API with live map tracking on free OpenStreetMap services.",
+  "scripts": {
+    "setup": "npm --prefix apps/api install && npm --prefix apps/app install",
+    "db:up": "docker compose up -d",
+    "db:migrate": "npm --prefix apps/api run db:deploy",
+    "db:seed": "npm --prefix apps/api run db:seed",
+    "dev:api": "npm --prefix apps/api run dev",
+    "dev:app": "npm --prefix apps/app run start",
+    "dev:web": "npm --prefix apps/app run web",
+    "typecheck": "npm --prefix apps/api run typecheck && npm --prefix apps/app run typecheck",
+    "lint": "npm --prefix apps/app run lint",
+    "build:api": "npm --prefix apps/api run build",
+    "build:web": "npm --prefix apps/app run build:web"
+  }
+}

@@ -1,0 +1,188 @@
+// Foodiac data model — PostgreSQL via Prisma 7 (driver adapter: @prisma/adapter-pg)
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  RIDER
+  RESTAURANT
+  ADMIN
+}
+
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  PREPARING
+  READY_FOR_PICKUP
+  PICKED_UP
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH_ON_DELIVERY
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  isBot        Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  addresses     Address[]
+  orders        Order[]      @relation("CustomerOrders")
+  deliveries    Order[]      @relation("RiderOrders")
+  restaurants   Restaurant[]
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  label     String
+  line      String
+  lat       Float
+  lng       Float
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Restaurant {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String
+  cuisine     String
+  tags        String[]
+  emoji       String
+  coverColor  String
+  imageUrl    String?
+  rating      Float    @default(4.5)
+  ratingCount Int      @default(0)
+  priceLevel  Int      @default(2)
+  deliveryFee Int // minor currency unit (BDT)
+  minOrder    Int
+  etaMin      Int
+  etaMax      Int
+  address     String
+  lat         Float
+  lng         Float
+  isOpen      Boolean  @default(true)
+  ownerId     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner      User?          @relation(fields: [ownerId], references: [id])
+  categories MenuCategory[]
+  items      MenuItem[]
+  orders     Order[]
+
+  @@index([cuisine])
+}
+
+model MenuCategory {
+  id           String @id @default(cuid())
+  restaurantId String
+  name         String
+  sort         Int    @default(0)
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  items      MenuItem[]
+
+  @@index([restaurantId])
+}
+
+model MenuItem {
+  id           String  @id @default(cuid())
+  restaurantId String
+  categoryId   String
+  name         String
+  description  String
+  price        Int
+  emoji        String
+  imageUrl     String?
+  isPopular    Boolean @default(false)
+  isAvailable  Boolean @default(true)
+
+  restaurant Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category   MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@index([restaurantId])
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  code          String        @unique
+  customerId    String
+  restaurantId  String
+  riderId       String?
+  status        OrderStatus   @default(PLACED)
+  paymentMethod PaymentMethod @default(CASH_ON_DELIVERY)
+  subtotal      Int
+  deliveryFee   Int
+  platformFee   Int
+  total         Int
+  note          String?
+  dropLine      String
+  dropLat       Float
+  dropLng       Float
+  riderLat      Float?
+  riderLng      Float?
+  riderHeading  Float?
+  riderAt       DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  customer   User         @relation("CustomerOrders", fields: [customerId], references: [id])
+  rider      User?        @relation("RiderOrders", fields: [riderId], references: [id])
+  restaurant Restaurant   @relation(fields: [restaurantId], references: [id])
+  items      OrderItem[]
+  events     OrderEvent[]
+
+  @@index([customerId, createdAt])
+  @@index([restaurantId, status])
+  @@index([riderId, status])
+  @@index([status])
+}
+
+model OrderItem {
+  id         String @id @default(cuid())
+  orderId    String
+  menuItemId String
+  name       String
+  emoji      String
+  price      Int
+  quantity   Int
+
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@index([orderId])
+}
+
+model OrderEvent {
+  id        String      @id @default(cuid())
+  orderId   String
+  status    OrderStatus
+  createdAt DateTime    @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
